@@ -1,6 +1,10 @@
 services:
   cronn:
-    image: ghcr.io/umputun/cronn:${CRONN_VERSION:-latest}
+    build:
+      context: .
+      args:
+        CRONN_VERSION: ${CRONN_VERSION:-latest}
+    image: local-cronn
     restart: unless-stopped
     command: ["/srv/cronn", "-f", "/srv/crontab", "--update"]
     environment:
@@ -8,10 +12,14 @@ services:
       CRONN_WEB_ADDRESS: ":8080"
       CRONN_WEB_DB_PATH: /srv/data/cronn.db
       CRONN_WEB_PASSWORD_HASH: ${CRONN_WEB_PASSWORD_HASH:?set it in .env}
+      APP_UID: ${APP_UID:-1000}
+      DOCKER_GID: ${DOCKER_GID:-985}
       TIME_ZONE: ${TIMEZONE:-Europe/Berlin}
     volumes:
       - ./crontab:/srv/crontab
       - data:/srv/data
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${POSTGRES_BACKUP_DIR:-/home/pi/central_postgres}:${POSTGRES_BACKUP_DIR:-/home/pi/central_postgres}
     ports:
       - "${CRONN_PORT:-8090}:8080"
 

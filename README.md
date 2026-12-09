@@ -6,6 +6,7 @@ Homelab setup of [cronn](https://github.com/umputun/cronn), a small cron schedul
 
 | File | Purpose |
 |------|---------|
+| `Dockerfile` | The upstream image plus bash and the Docker CLI |
 | `docker-compose.yml` | The `cronn` service, dashboard on host port 8090, history in the volume `data` |
 | `crontab` | The jobs, standard 5-field crontab syntax; changes are picked up without a restart |
 | `.env.example` | Settings; copy to `.env` (git-ignored) |
@@ -21,6 +22,6 @@ Open `http://<host>:8090` and sign in as `cronn` with the password behind the ha
 
 ## Notes
 
-- Jobs run inside the container (the shell of the upstream image), not on the host.
+- Jobs run inside the container, not on the host. The Docker socket and `~/central_postgres` are mounted, so jobs can run `central_postgres/scripts/backup.sh` (daily at 00:00); anyone with the dashboard password can therefore control Docker.
 - Edit `crontab`; `--update` reloads it automatically.
 - Update: `docker compose pull && docker compose up -d`; pin a release with `CRONN_VERSION`.
