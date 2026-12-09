@@ -7,3 +7,6 @@
 
 # every day at 03:30: truncate large container logs, remove dangling images and old build cache
 30 3 * * *  /srv/scripts/docker-cleanup.sh
+
+# every 6 hours: remove dangling images left behind by rebuilds
+0 */6 * * *  docker image prune -f
