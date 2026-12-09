@@ -6,6 +6,7 @@ Homelab setup of [cronn](https://github.com/umputun/cronn), a small cron schedul
 
 | File | Purpose |
 |------|---------|
+| `scripts/docker-cleanup.sh` | Daily disk cleanup: logs above 10 MB are truncated, dangling images and build cache older than 7 days are removed; volumes are never touched |
 | `Dockerfile` | The upstream image plus bash and the Docker CLI |
 | `docker-compose.yml` | The `cronn` service, dashboard on host port 8090, history in the volume `data` |
 | `crontab` | The jobs, standard 5-field crontab syntax; changes are picked up without a restart |

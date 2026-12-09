@@ -17,6 +17,7 @@ services:
       TIME_ZONE: ${TIMEZONE:-Europe/Berlin}
     volumes:
       - ./crontab:/srv/crontab
+      - ./scripts:/srv/scripts:ro
       - data:/srv/data
       - /var/run/docker.sock:/var/run/docker.sock
       - ${POSTGRES_BACKUP_DIR:-/home/pi/central_postgres}:${POSTGRES_BACKUP_DIR:-/home/pi/central_postgres}

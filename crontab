@@ -4,3 +4,6 @@
 
 # every day at 00:00: dump of the central PostgreSQL (keeps the newest 7)
 0 0 * * *  /home/pi/central_postgres/scripts/backup.sh
+
+# every day at 03:30: truncate large container logs, remove dangling images and old build cache
+30 3 * * *  /srv/scripts/docker-cleanup.sh
