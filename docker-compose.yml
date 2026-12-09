@@ -1,0 +1,19 @@
+services:
+  cronn:
+    image: ghcr.io/umputun/cronn:${CRONN_VERSION:-latest}
+    restart: unless-stopped
+    command: ["/srv/cronn", "-f", "/srv/crontab", "--update"]
+    environment:
+      CRONN_WEB_ENABLED: "true"
+      CRONN_WEB_ADDRESS: ":8080"
+      CRONN_WEB_DB_PATH: /srv/data/cronn.db
+      CRONN_WEB_PASSWORD_HASH: ${CRONN_WEB_PASSWORD_HASH:?set it in .env}
+      TIME_ZONE: ${TIMEZONE:-Europe/Berlin}
+    volumes:
+      - ./crontab:/srv/crontab
+      - data:/srv/data
+    ports:
+      - "${CRONN_PORT:-8090}:8080"
+
+volumes:
+  data:
