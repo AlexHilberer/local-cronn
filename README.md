@@ -1,28 +1,54 @@
 # local-cronn
 
-Homelab setup of [cronn](https://github.com/umputun/cronn), a small cron scheduler with a web dashboard (job list, run history, manual runs). This repository only holds the configuration; the program is the upstream image `ghcr.io/umputun/cronn`.
+Job scheduler for a single-host homelab, based on [cronn](https://github.com/umputun/cronn): a small cron daemon with a web dashboard (job list, run history, manual runs). This repository holds the configuration only; the program is the upstream image `ghcr.io/umputun/cronn`.
 
-## Files
+## What it does
 
-| File | Purpose |
+| Job | Schedule | Action |
+|-----|----------|--------|
+| Database backup | daily 00:00 | Runs `central_postgres/scripts/backup.sh` (rotating dumps of the central PostgreSQL) |
+| Disk cleanup | daily 03:30 | Runs `scripts/docker-cleanup.sh` |
+
+The cleanup script truncates container log files above 10 MB, removes dangling images and build cache older than 24 hours, and never touches volumes. It prints the free disk space before and after, so the run history in the dashboard doubles as a disk-usage log.
+
+## How it works
+
+- The image is the upstream cronn image plus `bash` and the Docker CLI (with the compose and buildx plugins), so jobs can drive the host's Docker daemon through the mounted socket.
+- Jobs are plain 5-field crontab lines in `crontab`. cronn runs with `--update`, so edits apply without a restart.
+- The dashboard listens on port 8090, bound to the Docker bridge address only. It is reached through the reverse proxy, which asks the SSO provider before forwarding (forward authentication). The container has no password of its own.
+- Run history is stored in the Docker volume `data`.
+
+## Layout
+
+| Path | Purpose |
 |------|---------|
-| `scripts/docker-cleanup.sh` | Daily disk cleanup: logs above 10 MB are truncated, dangling images and build cache older than 24 hours are removed; volumes are never touched |
-| `Dockerfile` | The upstream image plus bash and the Docker CLI |
-| `docker-compose.yml` | The `cronn` service, dashboard on port 8090 of the Docker bridge, history in the volume `data` |
-| `crontab` | The jobs, standard 5-field crontab syntax; changes are picked up without a restart |
+| `crontab` | The jobs |
+| `scripts/docker-cleanup.sh` | Disk cleanup job |
+| `Dockerfile` | Upstream image plus bash and the Docker CLI |
+| `docker-compose.yml` | The `cronn` service, mounts, port binding |
 | `.env.example` | Settings; copy to `.env` (git-ignored) |
+| `.github/workflows/deploy.yml` | Deploys on push to `main` via a self-hosted runner |
+
+## Configuration
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `CRONN_PORT` | `8090` | Host port of the dashboard |
+| `CRONN_BIND` | `172.17.0.1` | Address the port is bound to (Docker bridge) |
+| `TIME_ZONE` | `Europe/Berlin` | Time zone of the schedule |
+| `CRONN_VERSION` | `latest` | Upstream release to build on |
+| `POSTGRES_BACKUP_DIR` | `/home/pi/central_postgres` | Path of the `central_postgres` checkout, mounted at the same path inside the container |
 
 ## Run
 
 ```bash
 cp .env.example .env
-docker compose up -d
+docker compose up -d --build
 ```
 
-Open `https://cronn.hilberer.dev`; the sign-in is done by authentik (caddy forward auth). The container has no password of its own and port 8090 is bound to the Docker bridge (`172.17.0.1`), so it is not reachable from the LAN.
+Update the scheduler with `docker compose build --pull && docker compose up -d`.
 
-## Notes
+## Security notes
 
-- Jobs run inside the container, not on the host. The Docker socket and `~/central_postgres` are mounted, so jobs can run `central_postgres/scripts/backup.sh` (daily at 00:00); anyone with the dashboard password can therefore control Docker.
-- Edit `crontab`; `--update` reloads it automatically.
-- Update: `docker compose pull && docker compose up -d`; pin a release with `CRONN_VERSION`.
+- The Docker socket is mounted, so anyone who can open the dashboard can control Docker on the host. Keep the port off the LAN (the default bind does this) and put authentication in front of it.
+- Jobs run inside the container, not on the host.
