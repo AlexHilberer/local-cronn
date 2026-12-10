@@ -8,18 +8,18 @@ Homelab setup of [cronn](https://github.com/umputun/cronn), a small cron schedul
 |------|---------|
 | `scripts/docker-cleanup.sh` | Daily disk cleanup: logs above 10 MB are truncated, dangling images and build cache older than 24 hours are removed; volumes are never touched |
 | `Dockerfile` | The upstream image plus bash and the Docker CLI |
-| `docker-compose.yml` | The `cronn` service, dashboard on host port 8090, history in the volume `data` |
+| `docker-compose.yml` | The `cronn` service, dashboard on port 8090 of the Docker bridge, history in the volume `data` |
 | `crontab` | The jobs, standard 5-field crontab syntax; changes are picked up without a restart |
 | `.env.example` | Settings; copy to `.env` (git-ignored) |
 
 ## Run
 
 ```bash
-cp .env.example .env     # set CRONN_WEB_PASSWORD_HASH, see the comment in the file
+cp .env.example .env
 docker compose up -d
 ```
 
-Open `http://<host>:8090` and sign in as `cronn` with the password behind the hash.
+Open `https://cronn.hilberer.dev`; the sign-in is done by authentik (caddy forward auth). The container has no password of its own and port 8090 is bound to the Docker bridge (`172.17.0.1`), so it is not reachable from the LAN.
 
 ## Notes
 
