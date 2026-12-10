@@ -11,7 +11,6 @@ services:
       CRONN_WEB_ENABLED: "true"
       CRONN_WEB_ADDRESS: ":8080"
       CRONN_WEB_DB_PATH: /srv/data/cronn.db
-      CRONN_WEB_PASSWORD_HASH: ${CRONN_WEB_PASSWORD_HASH:?set it in .env}
       APP_UID: ${APP_UID:-1000}
       DOCKER_GID: ${DOCKER_GID:-985}
       TIME_ZONE: ${TIMEZONE:-Europe/Berlin}
@@ -22,7 +21,8 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - ${POSTGRES_BACKUP_DIR:-/home/pi/central_postgres}:${POSTGRES_BACKUP_DIR:-/home/pi/central_postgres}
     ports:
-      - "${CRONN_PORT:-8090}:8080"
+      # Only reachable from the Docker bridge (caddy, which does the authentik sign-in); not from the LAN.
+      - "${CRONN_BIND:-172.17.0.1}:${CRONN_PORT:-8090}:8080"
 
 volumes:
   data:
