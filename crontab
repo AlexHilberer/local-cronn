@@ -7,3 +7,6 @@
 
 # every day at 03:30: truncate large container logs, remove dangling images and old build cache (disk cleanup)
 30 3 * * *  /srv/scripts/docker-cleanup.sh
+
+# every day at 19:30: optional activity sync, only when ACTIVITY_DIR is set (host path of a private checkout)
+30 19 * * *  [ -z "$ACTIVITY_DIR" ] || docker run --rm -v "$ACTIVITY_DIR/.env:/app/.env:ro" activity-sync

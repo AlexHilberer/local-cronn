@@ -14,6 +14,7 @@ services:
       APP_UID: ${APP_UID:-1000}
       DOCKER_GID: ${DOCKER_GID:-985}
       TIME_ZONE: ${TIMEZONE:-Europe/Berlin}
+      ACTIVITY_DIR: ${ACTIVITY_DIR:-}
     volumes:
       - ./crontab:/srv/crontab
       - ./scripts:/srv/scripts:ro
