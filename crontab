@@ -13,3 +13,6 @@
 
 # every day at 03:00: import new question packages from CertPrepper's ingest/inbox (an empty inbox does nothing)
 0 3 * * *  [ ! -x "$CERTPREPPER_DIR/ingest/run.sh" ] || "$CERTPREPPER_DIR/ingest/run.sh"
+
+# every day at 04:00: sync CertPrepper with its peer system, only when sync/.env exists (a dry run unless SYNC_APPLY=1 is set there)
+0 4 * * *  [ ! -f "$CERTPREPPER_DIR/sync/.env" ] || "$CERTPREPPER_DIR/sync/run.sh"
