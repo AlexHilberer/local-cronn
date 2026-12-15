@@ -15,12 +15,14 @@ services:
       DOCKER_GID: ${DOCKER_GID:-985}
       TIME_ZONE: ${TIMEZONE:-Europe/Berlin}
       ACTIVITY_DIR: ${ACTIVITY_DIR:-}
+      CERTPREPPER_DIR: ${CERTPREPPER_DIR:-/home/pi/CredPrepper}
     volumes:
       - ./crontab:/srv/crontab
       - ./scripts:/srv/scripts:ro
       - data:/srv/data
       - /var/run/docker.sock:/var/run/docker.sock
       - ${POSTGRES_BACKUP_DIR:-/home/pi/central_postgres}:${POSTGRES_BACKUP_DIR:-/home/pi/central_postgres}
+      - ${CERTPREPPER_DIR:-/home/pi/CredPrepper}:${CERTPREPPER_DIR:-/home/pi/CredPrepper}
     ports:
       # Only reachable from the Docker bridge (caddy, which does the authentik sign-in); not from the LAN.
       - "${CRONN_BIND:-172.17.0.1}:${CRONN_PORT:-8090}:8080"

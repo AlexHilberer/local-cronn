@@ -10,3 +10,6 @@
 
 # every day at 23:00: optional activity sync, only when ACTIVITY_DIR is set (host path of a private checkout)
 0 23 * * *  [ -z "$ACTIVITY_DIR" ] || docker run --rm -v "$ACTIVITY_DIR/.env:/app/.env:ro" activity-sync
+
+# every day at 03:00: import new question packages from CertPrepper's ingest/inbox (an empty inbox does nothing)
+0 3 * * *  [ ! -x "$CERTPREPPER_DIR/ingest/run.sh" ] || "$CERTPREPPER_DIR/ingest/run.sh"
