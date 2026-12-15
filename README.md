@@ -8,6 +8,7 @@ Job scheduler for a single-host homelab, based on [cronn](https://github.com/ump
 |-----|----------|--------|
 | Database backup | daily 00:00 | Runs `central_postgres/scripts/backup.sh` (rotating dumps of the central PostgreSQL) |
 | Disk cleanup | daily 03:30 | Runs `scripts/docker-cleanup.sh` |
+| Question import | daily 03:00 | Runs CertPrepper's `ingest/run.sh`, which imports new question packages from its inbox |
 | Activity sync | daily 23:00 | Optional: runs a container image from a private repository, only when `ACTIVITY_DIR` is set |
 
 The cleanup script truncates container log files above 10 MB, removes dangling images and build cache older than 24 hours, and never touches volumes. It prints the free disk space before and after, so the run history in the dashboard doubles as a disk-usage log.
@@ -39,6 +40,7 @@ The cleanup script truncates container log files above 10 MB, removes dangling i
 | `TIME_ZONE` | `Europe/Berlin` | Time zone of the schedule |
 | `CRONN_VERSION` | `latest` | Upstream release to build on |
 | `ACTIVITY_DIR` | empty | Host path for the optional 23:00 job; empty disables it |
+| `CERTPREPPER_DIR` | `/home/pi/CredPrepper` | Path of the CertPrepper checkout with the `ingest` and `sync` jobs, mounted at the same path inside the container |
 | `POSTGRES_BACKUP_DIR` | `/home/pi/central_postgres` | Path of the `central_postgres` checkout, mounted at the same path inside the container |
 
 ## Run
