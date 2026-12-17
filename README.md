@@ -10,7 +10,7 @@ Job scheduler for a single-host homelab, based on [cronn](https://github.com/ump
 | Disk cleanup | daily 03:30 | Runs `scripts/docker-cleanup.sh` |
 | Question import | daily 03:00 | Runs CertPrepper's `ingest/run.sh`, which imports new question packages from its inbox |
 | Question sync | daily 04:00 | Runs CertPrepper's `sync/run.sh`, which compares the question bank with its peer system. It only reports (dry run) until `SYNC_APPLY=1` is set in CertPrepper's `sync/.env` |
-| Job scraper | daily 05:00 | Runs SkillAtlas's `jobs` container (`docker compose run --rm jobs`), only when `SkillAtlas/.env` exists |
+| Job scraper | daily 23:00 | Runs SkillAtlas's `jobs` container (`docker compose run --rm jobs`), only when `SkillAtlas/.env` exists |
 | Activity sync | daily 23:00 | Optional: runs a container image from a private repository, only when `ACTIVITY_DIR` is set |
 
 The cleanup script truncates container log files above 10 MB, removes dangling images and build cache older than 24 hours, and never touches volumes. It prints the free disk space before and after, so the run history in the dashboard doubles as a disk-usage log.
