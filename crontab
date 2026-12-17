@@ -17,5 +17,5 @@
 # every day at 04:00: sync CertPrepper with its peer system, only when sync/.env exists (a dry run unless SYNC_APPLY=1 is set there)
 0 4 * * *  [ ! -f "$CERTPREPPER_DIR/sync/.env" ] || "$CERTPREPPER_DIR/sync/run.sh"
 
-# every day at 05:00: SkillAtlas scrapes job boards and processes the ads (a run takes a while, LinkedIn is queried slowly on purpose)
-0 5 * * *  [ ! -f "$SKILLATLAS_DIR/.env" ] || (cd "$SKILLATLAS_DIR" && COMPOSE_FILE=docker-compose.yml:docker-compose.external-db.yml docker compose run --rm jobs)
+# every day at 23:00: SkillAtlas scrapes job boards and processes the ads (a run takes a while, LinkedIn is queried slowly on purpose)
+0 23 * * *  [ ! -f "$SKILLATLAS_DIR/.env" ] || (cd "$SKILLATLAS_DIR" && COMPOSE_FILE=docker-compose.yml:docker-compose.external-db.yml docker compose run --rm jobs)
