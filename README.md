@@ -45,6 +45,7 @@ The cleanup script truncates container log files above 10 MB, removes dangling i
 | `CERTPREPPER_DIR` | `/home/pi/CredPrepper` | Path of the CertPrepper checkout with the `ingest` and `sync` jobs, mounted at the same path inside the container |
 | `SKILLATLAS_DIR` | `/home/pi/SkillAtlas` | Path of the SkillAtlas checkout with the daily `jobs` run, mounted at the same path inside the container |
 | `POSTGRES_BACKUP_DIR` | `/home/pi/central_postgres` | Path of the `central_postgres` checkout, mounted at the same path inside the container |
+| `BACKUP_DISK_DIR` | `/mnt/bulk/backups` | Folder on the backup HDD, mounted at the same path inside the container; `central_postgres/.env` sends the dumps there with `BACKUP_DIR` |
 
 ## Run
 

@@ -23,6 +23,7 @@ services:
       - data:/srv/data
       - /var/run/docker.sock:/var/run/docker.sock
       - ${POSTGRES_BACKUP_DIR:-/home/pi/central_postgres}:${POSTGRES_BACKUP_DIR:-/home/pi/central_postgres}
+      - ${BACKUP_DISK_DIR:-/mnt/bulk/backups}:${BACKUP_DISK_DIR:-/mnt/bulk/backups}
       - ${CERTPREPPER_DIR:-/home/pi/CredPrepper}:${CERTPREPPER_DIR:-/home/pi/CredPrepper}
       - ${SKILLATLAS_DIR:-/home/pi/SkillAtlas}:${SKILLATLAS_DIR:-/home/pi/SkillAtlas}
     ports:
