@@ -3,7 +3,8 @@
 set -euo pipefail
 
 root="$(docker info --format '{{.DockerRootDir}}')"
-echo "disk before:"; df -h / "$root" | tail -2
+# The host path is not mounted into this container, so report the overlay disk instead.
+echo "disk before:"; df -h / | tail -2
 
 # Docker's log files are root-owned, so a short-lived container does the truncating.
 docker run --rm -v "$root/containers":/c busybox sh -c \
@@ -12,4 +13,4 @@ docker run --rm -v "$root/containers":/c busybox sh -c \
 docker image prune -f
 docker builder prune -f --filter until=24h
 
-echo "disk after:"; df -h / "$root" | tail -2
+echo "disk after:"; df -h / | tail -2
