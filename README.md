@@ -12,7 +12,6 @@ Job scheduler for a single-host homelab, based on [cronn](https://github.com/ump
 | Question sync | daily 04:00 | Runs CertPrepper's `sync/run.sh`, which compares the question bank with its peer system. It only reports (dry run) until `SYNC_APPLY=1` is set in CertPrepper's `sync/.env` |
 | CertPrepper PDF refresh | Sundays 05:00 | Runs `python -m app.weekly` in the CertPrepper exporter container; queues missing, outdated and failed exam PDFs for its worker (the first run builds all variants) |
 | CertPrepper budget resume | Sundays 05:30 | Runs `resume_budget_jobs`; re-queues imports and checks that stopped for the monthly model budget and embeds questions without a vector |
-| CertPrepper backup | Sundays 06:00 | Runs `backup_data`; writes a full archive into CertPrepper's blobs volume and keeps the newest 8 |
 | Job scraper | daily 23:00 | Runs SkillAtlas's `jobs` container (`docker compose run --rm jobs`), only when `SkillAtlas/.env` exists |
 | Activity sync | daily 23:00 | Optional: runs a container image from a private repository, only when `ACTIVITY_DIR` is set |
 

@@ -23,8 +23,5 @@
 # every Sunday at 05:30: resume CertPrepper imports and checks that stopped for the monthly model budget, and embed missing questions
 30 5 * * 0  docker compose -f "$CERTPREPPER_DIR/deployment/local/docker-compose.yml" exec -T backend python manage.py resume_budget_jobs
 
-# every Sunday at 06:00: CertPrepper archive of the whole store into its blobs volume (keeps the newest 8)
-0 6 * * 0  docker compose -f "$CERTPREPPER_DIR/deployment/local/docker-compose.yml" exec -T backend python manage.py backup_data
-
 # every day at 23:00: SkillAtlas scrapes job boards and processes the ads (a run takes a while, LinkedIn is queried slowly on purpose)
 0 23 * * *  [ ! -f "$SKILLATLAS_DIR/.env" ] || (cd "$SKILLATLAS_DIR" && COMPOSE_FILE=docker-compose.yml:docker-compose.external-db.yml docker compose run --rm jobs)
