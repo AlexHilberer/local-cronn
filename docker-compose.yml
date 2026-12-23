@@ -6,6 +6,8 @@ services:
         CRONN_VERSION: ${CRONN_VERSION:-latest}
     image: local-cronn
     restart: unless-stopped
+    # Host PID namespace so the snapshot job can list the host's processes.
+    pid: host
     command: ["/srv/cronn", "-f", "/srv/crontab", "--update"]
     environment:
       CRONN_WEB_ENABLED: "true"
