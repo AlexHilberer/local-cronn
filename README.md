@@ -33,6 +33,7 @@ The cleanup script truncates container log files above 10 MB, removes dangling i
 | `crontab` | The jobs |
 | `scripts/docker-cleanup.sh` | Disk cleanup job |
 | `scripts/system-snapshot.sh` | Host health snapshot job |
+| `scripts/host-setup.sh` | One-time host setup (journal, watchdog, memory cgroup), run by hand as root |
 | `Dockerfile` | Upstream image plus bash and the Docker CLI |
 | `docker-compose.yml` | The `cronn` service, mounts, port binding |
 | `.env.example` | Settings; copy to `.env` (git-ignored) |
@@ -57,21 +58,7 @@ The cleanup script truncates container log files above 10 MB, removes dangling i
 One-time steps on the host (run as root), so a freeze leaves logs and the host can recover on its own:
 
 ```bash
-# Keep the system journal across reboots, capped at 100 MB on the SD card
-sudo mkdir -p /var/log/journal /etc/systemd/journald.conf.d
-printf '[Journal]\nStorage=persistent\nSystemMaxUse=100M\nSystemKeepFree=2G\nMaxRetentionSec=14day\nSyncIntervalSec=1min\n' | sudo tee /etc/systemd/journald.conf.d/persistent.conf
-sudo systemctl restart systemd-journald
-
-# Reboot by itself when the system stops answering (hardware watchdog) or panics
-sudo mkdir -p /etc/systemd/system.conf.d
-printf '[Manager]\nRuntimeWatchdogSec=15\nRebootWatchdogSec=2min\n' | sudo tee /etc/systemd/system.conf.d/watchdog.conf
-echo 'kernel.panic = 10' | sudo tee /etc/sysctl.d/90-panic.conf
-sudo sysctl --system
-sudo systemctl daemon-reexec
-
-# Memory accounting for containers (docker stats, memory limits); takes effect after a reboot
-sudo cp /boot/firmware/cmdline.txt /boot/firmware/cmdline.txt.bak
-sudo sed -i '1 s/$/ cgroup_enable=memory cgroup_memory=1/' /boot/firmware/cmdline.txt
+sudo bash scripts/host-setup.sh
 sudo reboot
 ```
 
