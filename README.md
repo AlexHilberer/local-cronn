@@ -14,6 +14,7 @@ Job scheduler for a single-host homelab, based on [cronn](https://github.com/ump
 | CertPrepper budget resume | Sundays 05:30 | Runs `resume_budget_jobs`; re-queues imports and checks that stopped for the monthly model budget and embeds questions without a vector |
 | System snapshot | every 5 minutes | Runs `scripts/system-snapshot.sh`: load, memory, top processes and how fast Docker answers, appended to `monitoring/snapshot-<date>.log` on the backup HDD (14 days kept). After a freeze the last entries show what the host was doing |
 | Job scraper | daily 23:00 | Runs SkillAtlas's `jobs` container (`docker compose run --rm jobs`), only when `SkillAtlas/.env` exists |
+| Classification evaluation | manual only | Runs `python -m app.cli evaluate` in SkillAtlas's `jobs` container (the schedule is 31 February, so it never fires; use "Run now" in the dashboard). Compares the stored classification with the hand-labelled jobs and logs the run to MLflow |
 | Activity sync | daily 23:00 | Optional: runs a container image from a private repository, only when `ACTIVITY_DIR` is set |
 
 The cleanup script truncates container log files above 10 MB, removes dangling images and build cache older than 24 hours, and never touches volumes. It prints the free disk space before and after, so the run history in the dashboard doubles as a disk-usage log.

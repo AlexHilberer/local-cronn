@@ -26,5 +26,8 @@
 # every day at 23:00: SkillAtlas scrapes job boards and processes the ads (a run takes a while, LinkedIn is queried slowly on purpose)
 0 23 * * *  [ ! -f "$SKILLATLAS_DIR/.env" ] || (cd "$SKILLATLAS_DIR" && COMPOSE_FILE=docker-compose.yml:docker-compose.external-db.yml docker compose run --rm jobs)
 
+# never on a schedule (31 February): SkillAtlas evaluates its job classification against the hand-labelled jobs and logs the run to MLflow; start it with "Run now" in the dashboard
+0 0 31 2 *  [ ! -f "$SKILLATLAS_DIR/.env" ] || (cd "$SKILLATLAS_DIR" && COMPOSE_FILE=docker-compose.yml:docker-compose.external-db.yml docker compose --profile jobs run --rm jobs python -m app.cli evaluate)
+
 # every 5 minutes: host health snapshot (load, memory, top processes, docker latency) on the HDD, kept 14 days
 */5 * * * *  /srv/scripts/system-snapshot.sh
